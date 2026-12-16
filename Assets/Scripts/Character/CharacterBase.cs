@@ -110,7 +110,12 @@ public class CharacterBase : MonoBehaviour
             {
                 // ジャンプ力を加算
                 m_speedGravity -= m_jumpPow;
-
+                
+                // ジャンプ時の効果音を再生
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlaySEtypeof(AudioManager.SEtype.JUMP);
+                }
             }
         }
     }

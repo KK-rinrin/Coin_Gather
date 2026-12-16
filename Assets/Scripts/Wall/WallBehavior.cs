@@ -17,6 +17,7 @@ public class WallBehavior : MonoBehaviour
     [Header("ジャンプ速度")]
     [SerializeField] private float m_jumpForce = 12.0f;
 
+
     // スコアマネージャー
     private ScoreManager m_scoreManager;
 
@@ -49,9 +50,14 @@ public class WallBehavior : MonoBehaviour
             case WallType.Damage:
                 if (isPlayer)
                 {
-
+                    // ダメージ床に触れたコイン（プレイヤー）を消す
                     other.SetActive(false);
                     Destroy(other);
+
+                    // 失敗音を流す
+                    if (AudioManager.Instance != null)
+                        AudioManager.Instance.PlaySEtypeof(AudioManager.SEtype.BEEP);
+
                 }
                 break;
 
@@ -62,13 +68,15 @@ public class WallBehavior : MonoBehaviour
                 if (character != null)
                 {
 
-                    // 法線方向を求める
-                    Vector3 normal = transform.up;
+                    // 法線方向を求める（ローカル法線をワールド座標に変換しなければならない）
+                    Vector3 normal = transform.TransformDirection(Vector3.up);
 
                     // ジャンプ力を与える
                     character.Bounce(m_jumpForce, normal);
 
-
+                    // ｼﾞｬﾝﾌﾟ音を流す
+                    if (AudioManager.Instance != null)
+                        AudioManager.Instance.PlaySEtypeof(AudioManager.SEtype.BOUNCE);
                 }
                 break;
 
@@ -78,6 +86,7 @@ public class WallBehavior : MonoBehaviour
 
             case WallType.Goal:
 
+                // ゴールに着いたオブジェクトは無効化
                 other.SetActive(false);
 
                 if (isPlayer)
@@ -107,7 +116,11 @@ public class WallBehavior : MonoBehaviour
 
                 Destroy(other);
 
-            break;
+                // ゴール音を流す
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySEtypeof(AudioManager.SEtype.GOAL);
+
+                break;
         }
     }
 

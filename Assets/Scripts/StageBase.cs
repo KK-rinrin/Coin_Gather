@@ -13,6 +13,8 @@ public class StageBase : MonoBehaviour
 
     private bool m_isRotating = false;
 
+    private const float k_rotateAngle = 90.0f; // 回転角度
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Awake()
     {
@@ -49,34 +51,47 @@ public class StageBase : MonoBehaviour
        
     }
 
-    void CheckInput()
+    private void CheckInput()
     {
-        Quaternion rotDelta = Quaternion.identity;
-
+        // 回転入力をチェックしてステージを回転させる
         if (m_inputActions.Stage.RotX.WasPressedThisFrame())
         {
-            rotDelta = Quaternion.AngleAxis(90f, Vector3.right);
+            Rotate(Vector3.right);
         }
         else if (m_inputActions.Stage.Rot_X.WasPressedThisFrame())
         {
-            rotDelta = Quaternion.AngleAxis(-90f, Vector3.right);
+            Rotate(Vector3.left);
         }
         else if (m_inputActions.Stage.RotZ.WasPressedThisFrame())
         {
-            rotDelta = Quaternion.AngleAxis(90f, Vector3.forward);
+            Rotate(Vector3.forward);
         }
         else if (m_inputActions.Stage.Rot_Z.WasPressedThisFrame())
         {
-            rotDelta = Quaternion.AngleAxis(-90f, Vector3.forward);
+            Rotate(Vector3.back);
         }
         else
         {
             return;
         }
 
-        m_targetRotation = m_targetRotation * rotDelta;
+    }
+
+    public void Rotate(Vector3 axis)
+    {
+        // 回転を行列に
+        Quaternion rotDelta = Quaternion.AngleAxis(k_rotateAngle, axis);
+
+        // 回転更新
+        m_targetRotation = rotDelta * m_targetRotation;
 
         m_isRotating = true;
+
+        // 回転音を鳴らす
+        if (m_isRotating && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySEtypeof(AudioManager.SEtype.ROTATE);
+        }
     }
 
     void OnDisable()

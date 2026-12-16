@@ -13,6 +13,8 @@ public class ScoreManager : MonoBehaviour
     // シーン遷移の二重呼び出し防止フラグ
     private bool m_isTransitioning = false;
 
+    private string m_scoreKey = "Score";
+
     [Header("スコアマネージャー")]
     [SerializeField]private ScoreManager m_scoreManager;
 
@@ -54,6 +56,7 @@ public class ScoreManager : MonoBehaviour
             {
                 // ゴール条件のスコアを達成した場合
                 m_isTransitioning = true;
+                PlayerPrefs.Save();
                 SceneManager.LoadScene("GameClearScene");
 
             }
@@ -70,12 +73,16 @@ public class ScoreManager : MonoBehaviour
     void OnGUI()
     {
         // スコア表示
-        GUI.Label(new Rect(10, 10, 200, 20), "スコア: " + m_score);
+        GUI.Label(new Rect(64, 64, 200, 80), "スコア: " + m_score);
     }
 
 
     public void GainScore(int points = 1)
     {
+        // スコア増加
         m_score += points;
+
+        // 保存する
+        PlayerPrefs.SetInt(m_scoreKey, m_score);
     }
 }

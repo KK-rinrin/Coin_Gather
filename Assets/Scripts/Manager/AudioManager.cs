@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class AudioManager : MonoBehaviour
@@ -9,6 +10,31 @@ public class AudioManager : MonoBehaviour
     [Header("Audio Sources")]
     [SerializeField] private AudioSource bgmSource;
     [SerializeField] private AudioSource seSource;
+    
+    [Header("音楽設定")]
+    [SerializeField] private float bgmVolume = 1.0f;
+    [SerializeField] private AudioClip bgm;
+
+    [Header("効果音設定")]
+    [SerializeField] private float seVolume = 1.0f;
+    [SerializeField] private AudioClip jumpSE;
+    [SerializeField] private AudioClip bounceSE;
+    [SerializeField] private AudioClip beepSE;
+    [SerializeField] private AudioClip goalSE;
+    [SerializeField] private AudioClip fallSE;
+    [SerializeField] private AudioClip decideSE;
+    [SerializeField] private AudioClip rotateSE;
+
+    public enum SEtype
+    {
+        GOAL,
+        JUMP,
+        BOUNCE,
+        BEEP,
+        DECIDE,
+        FALL,
+        ROTATE,
+    };
 
     private void Awake()
     {
@@ -40,6 +66,22 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    void Start()
+    {
+        // BGMを再生
+        PlayBGM(bgm, bgmVolume);
+    }
+
+    void Update()
+    {
+        // 別の同じコンポーネントが存在する場合は破棄する
+        if (Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+    }
+
     // --- BGM関連 ---
 
     public void PlayBGM(AudioClip clip, float volume = 1.0f)
@@ -50,7 +92,8 @@ public class AudioManager : MonoBehaviour
         if (bgmSource.clip == clip && bgmSource.isPlaying) return;
 
         bgmSource.clip = clip;
-        bgmSource.volume = volume;
+        bgmVolume = Mathf.Clamp01(volume);
+        bgmSource.volume = bgmVolume;
         bgmSource.Play();
     }
 
@@ -58,6 +101,8 @@ public class AudioManager : MonoBehaviour
     {
         bgmSource.Stop();
     }
+
+    
 
     // --- SE（効果音）関連 ---
 
@@ -67,7 +112,8 @@ public class AudioManager : MonoBehaviour
     public void PlaySE(AudioClip clip, float volume = 1.0f)
     {
         if (clip == null) return;
-        seSource.PlayOneShot(clip, volume);
+        seVolume = Mathf.Clamp01(volume);
+        seSource.PlayOneShot(clip, seVolume);
     }
 
     /// <summary>
@@ -91,6 +137,83 @@ public class AudioManager : MonoBehaviour
 
     // --- 音量設定 ---
 
-    public void SetBGMVolume(float volume) => bgmSource.volume = Mathf.Clamp01(volume);
-    public void SetSEVolume(float volume) => seSource.volume = Mathf.Clamp01(volume);
+    public void SetBGMVolume(float volume) 
+    {
+        bgmVolume = Mathf.Clamp01(volume);
+        bgmSource.volume = bgmVolume; 
+    }
+    public void SetSEVolume(float volume)
+    {
+        seVolume = Mathf.Clamp01(volume);
+        seSource.volume = seVolume;
+    }
+
+
+    public void PlaySEtypeof(SEtype type, float volume = 1.0f)
+    {
+        switch (type)
+        {
+            case SEtype.JUMP:
+                PlaySE(jumpSE, volume);
+                break;
+
+            case SEtype.BOUNCE:
+                PlaySE(bounceSE, volume);
+                break;
+
+            case SEtype.BEEP:
+                PlaySE(beepSE, volume);
+                break;
+
+            case SEtype.GOAL:
+                PlaySE(goalSE, volume);
+                break;
+
+            case SEtype.FALL:
+                PlaySE(fallSE, volume);
+                break;
+
+            case SEtype.DECIDE:
+                PlaySE(decideSE, volume);
+                break;
+
+            case SEtype.ROTATE:
+                PlaySE(rotateSE, volume);
+                break;
+        }
+    }
+
+    public async Awaitable PlaySEtypeofAsync(SEtype type, float volume = 1.0f)
+    {
+        switch (type)
+        {
+            case SEtype.JUMP:
+                await PlaySEAndWaitAsync(jumpSE, volume);
+                break;
+
+            case SEtype.BOUNCE:
+                await PlaySEAndWaitAsync(bounceSE, volume);
+                break;
+
+            case SEtype.BEEP:
+                await PlaySEAndWaitAsync(beepSE, volume);
+                break;
+
+            case SEtype.GOAL:
+                await PlaySEAndWaitAsync(goalSE, volume);
+                break;
+
+            case SEtype.FALL:
+                await PlaySEAndWaitAsync(fallSE, volume);
+                break;
+
+            case SEtype.DECIDE:
+                await PlaySEAndWaitAsync(decideSE, volume);
+                break;
+
+            case SEtype.ROTATE:
+                await PlaySEAndWaitAsync(rotateSE, volume);
+                break;
+        }
+    }
 }
